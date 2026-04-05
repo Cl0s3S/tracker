@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tracker. — life dashboard</title>
+  <meta name="theme-color" content="#0c0c0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="noise"></div>
+
+<!-- ── HEADER ── -->
+<header class="hdr">
+  <div class="hdr-left">
+    <a class="hdr-back" href="https://cl0s3s.github.io/life-dashboard/">← life.</a>
+    <div class="hdr-logo">tracker<span>.</span></div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-date" id="hdr-date"></div>
+    <button class="btn-new-book" id="btn-open-add">+ ajouter</button>
+  </div>
+</header>
+
+<!-- ── STATS GLOBALES ── -->
+<div class="global-stats" id="global-stats"></div>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- VUE: liste des livres -->
+  <section id="view-library">
+    <div class="filter-bar">
+      <button class="filter-pill active" data-filter="all">tous</button>
+      <button class="filter-pill" data-filter="reading">en cours</button>
+      <button class="filter-pill" data-filter="done">terminés</button>
+      <button class="filter-pill" data-filter="roman">romans</button>
+      <button class="filter-pill" data-filter="manga">mangas</button>
+      <button class="filter-pill" data-filter="bd">BD</button>
+    </div>
+    <div class="books-grid" id="books-grid"></div>
+    <div class="empty-state" id="empty-state" style="display:none">
+      <div class="empty-icon">📚</div>
+      <div class="empty-title">bibliothèque vide</div>
+      <div class="empty-sub">ajoute ton premier livre pour commencer</div>
+      <button class="btn-empty-add" onclick="openAddModal()">+ ajouter un livre</button>
+    </div>
+  </section>
+
+  <!-- VUE: détail livre -->
+  <section id="view-detail" style="display:none">
+    <div id="detail-content"></div>
+  </section>
+
+</main>
+
+<!-- ══ MODAL: ajouter un livre ══ -->
+<div class="modal-overlay" id="modal-add" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">nouveau livre</div>
+      <button class="modal-close" id="modal-add-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-lbl">titre *</label>
+        <input type="text" id="add-title" placeholder="ex: Dune" />
+      </div>
+      <div class="field">
+        <label class="field-lbl">auteur</label>
+        <input type="text" id="add-author" placeholder="ex: Frank Herbert" />
+      </div>
+      <div class="field">
+        <label class="field-lbl">type</label>
+        <div class="type-pills" id="type-pills">
+          <button class="type-pill active" data-type="roman">📖 roman</button>
+          <button class="type-pill" data-type="manga">🎌 manga</button>
+          <button class="type-pill" data-type="bd">🖼 BD</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-lbl">pages totales *</label>
+          <input type="number" id="add-pages" placeholder="350" min="1" />
+        </div>
+        <div class="field">
+          <label class="field-lbl">page de départ</label>
+          <input type="number" id="add-start-page" placeholder="1" min="1" value="1" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-lbl">date limite (optionnel)</label>
+        <input type="date" id="add-deadline" />
+      </div>
+      <div class="field">
+        <label class="field-lbl">couleur de couverture</label>
+        <div class="color-picker" id="color-picker">
+          <div class="color-swatch active" data-color="#e2ff7c" style="background:#e2ff7c"></div>
+          <div class="color-swatch" data-color="#60a5fa" style="background:#60a5fa"></div>
+          <div class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></div>
+          <div class="color-swatch" data-color="#34d399" style="background:#34d399"></div>
+          <div class="color-swatch" data-color="#f87171" style="background:#f87171"></div>
+          <div class="color-swatch" data-color="#a78bfa" style="background:#a78bfa"></div>
+          <div class="color-swatch" data-color="#fb923c" style="background:#fb923c"></div>
+          <div class="color-swatch" data-color="#e879f9" style="background:#e879f9"></div>
+        </div>
+      </div>
+      <button class="btn-submit" id="btn-add-submit">ajouter à la bibliothèque →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: session de lecture ══ -->
+<div class="modal-overlay" id="modal-session" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">session de lecture</div>
+      <button class="modal-close" id="modal-session-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="session-book-title" id="session-book-title"></div>
+      <div class="field">
+        <label class="field-lbl">page actuelle *</label>
+        <input type="number" id="session-page" placeholder="ex: 87" min="1" />
+      </div>
+      <button class="btn-submit" id="btn-session-submit">enregistrer la progression →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: résumé ══ -->
+<div class="modal-overlay" id="modal-resume" style="display:none">
+  <div class="modal modal-wide">
+    <div class="modal-hdr">
+      <div class="modal-title" id="resume-modal-title">nouveau résumé</div>
+      <button class="modal-close" id="modal-resume-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="resume-pages-label" id="resume-pages-label"></div>
+
+      <div class="field">
+        <label class="field-lbl">🔑 idées clés</label>
+        <textarea id="resume-ideas" placeholder="Les grandes idées de cette section..." rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-lbl">💡 insights</label>
+        <textarea id="resume-insights" placeholder="Ce que ça t'a appris, ce qui t'a frappé..." rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-lbl">❓ questions</label>
+        <textarea id="resume-questions" placeholder="Ce que tu te demandes, ce que tu veux approfondir..." rows="2"></textarea>
+      </div>
+      <button class="btn-submit" id="btn-resume-submit">sauvegarder le résumé →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
